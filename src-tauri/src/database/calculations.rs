@@ -1,0 +1,9 @@
+pub const SCALE: i64 = 1_000_000;
+
+pub fn nutrient_amount_for_grams(amount_per_100g_micros: i64, grams_micros: i64) -> Result<i64, &'static str> {
+    if amount_per_100g_micros < 0 || grams_micros < 0 { return Err("nutrition values cannot be negative"); }
+    let denominator = 100_i128 * SCALE as i128;
+    let numerator = amount_per_100g_micros as i128 * grams_micros as i128;
+    let rounded = (numerator + denominator / 2) / denominator;
+    i64::try_from(rounded).map_err(|_| "nutrition value is too large")
+}
