@@ -104,7 +104,19 @@ INSERT INTO nutrients (code, name, unit, category, display_order) VALUES
  ('sodium_mg', 'Sodium', 'mg', 'mineral', 7);
 "#;
 
-const MIGRATIONS: &[Migration] = &[Migration { version: 1, name: "initial_schema", sql: INITIAL_SCHEMA }];
+const TRACKING_SCHEMA: &str = r#"
+CREATE TABLE weight_entries (
+  id TEXT PRIMARY KEY, entry_date TEXT NOT NULL UNIQUE CHECK (length(entry_date) = 10),
+  weight_kg_micros INTEGER NOT NULL CHECK (weight_kg_micros > 0), created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX idx_weight_entries_date ON weight_entries(entry_date);
+CREATE TABLE goals (
+  id INTEGER PRIMARY KEY CHECK (id = 1), calorie_target_micros INTEGER NOT NULL CHECK (calorie_target_micros >= 0),
+  protein_target_micros INTEGER NOT NULL CHECK (protein_target_micros >= 0), carbohydrate_target_micros INTEGER NOT NULL CHECK (carbohydrate_target_micros >= 0),
+  fat_target_micros INTEGER NOT NULL CHECK (fat_target_micros >= 0), target_weight_kg_micros INTEGER CHECK (target_weight_kg_micros > 0), updated_at TEXT NOT NULL
+);
+"#;
+const MIGRATIONS: &[Migration] = &[Migration { version: 1, name: "initial_schema", sql: INITIAL_SCHEMA }, Migration { version: 2, name: "weight_entries_and_goals", sql: TRACKING_SCHEMA }];
 
 pub fn apply_all(connection: &Connection) -> Result<(), AppError> {
     connection.execute_batch("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at TEXT NOT NULL);").map_err(AppError::database)?;

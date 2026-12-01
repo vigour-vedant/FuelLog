@@ -1,6 +1,8 @@
 use std::fs;
 use super::{connection::{database_path_from_data_dir, open_database_at, DATABASE_DIRECTORY, DATABASE_FILENAME}, migrations};
 use crate::{database::{foods, meals, snapshots, calculations::nutrient_amount_for_grams}, models::{FoodInput, MealEntryInput, MealInput, NutrientInput, ServingInput}};
+use crate::database::tracking;
+use crate::models::{GoalsInput, WeightEntryInput};
 
 #[test]
 fn database_path_is_exactly_under_fuellog_in_the_data_directory() {
@@ -63,4 +65,16 @@ fn failed_food_write_rolls_back_partial_records() {
     assert!(result.is_err());
     let count: i64 = connection.query_row("SELECT COUNT(*) FROM foods", [], |row| row.get(0)).unwrap();
     assert_eq!(count, 0);
+}
+
+#[test]
+fn weight_entries_and_goals_persist_and_prevent_duplicate_dates() {
+    let connection = rusqlite::Connection::open_in_memory().unwrap(); migrations::apply_all(&connection).unwrap();
+    let entry = tracking::save_weight(&connection, None, WeightEntryInput { entry_date: "2026-12-01".into(), weight_kg_micros: 75_000_000 }).unwrap();
+    assert_eq!(tracking::list_weights(&connection).unwrap()[0].id, entry.id);
+    assert!(tracking::save_weight(&connection, None, WeightEntryInput { entry_date: "2026-12-01".into(), weight_kg_micros: 74_000_000 }).is_err());
+    tracking::save_goals(&connection, GoalsInput { calorie_target_micros: 2_000_000_000, protein_target_micros: 120_000_000, carbohydrate_target_micros: 220_000_000, fat_target_micros: 70_000_000, target_weight_kg_micros: Some(70_000_000) }).unwrap();
+    let dashboard = tracking::goals_dashboard(&connection, "2026-12-01").unwrap();
+    assert_eq!(dashboard.remaining.energy_kcal_micros, 2_000_000_000);
+    assert_eq!(dashboard.goals.unwrap().target_weight_kg_micros, Some(70_000_000));
 }

@@ -1,23 +1,11 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { DailySnapshot, Food, FoodInput, Meal, MealEntryInput, MealInput, ReplaceMealEntryFoodInput } from "./types";
-
+import type { AddMealEntryWithQuantityInput, AnalyticsSummary, DatabaseInfo, DailyNutritionDashboard, DailySnapshot, FoodDetail, FoodInput, FoodSummary, Goals, GoalsDashboard, GoalsInput, Meal, MealEntryInput, MealEntryPreview, MealInput, PreviewMealEntryQuantityInput, ReplaceMealEntryFoodInput, ServingQuantityInput, WeightEntry, WeightEntryInput } from "./types";
 export const database = {
-  createFood: (input: FoodInput) => invoke<Food>("create_food", { input }),
-  updateFood: (foodId: string, input: FoodInput) => invoke<Food>("update_food", { foodId, input }),
-  getFood: (foodId: string) => invoke<Food>("get_food", { foodId }),
-  archiveFood: (foodId: string) => invoke<void>("archive_food", { foodId }),
-  listFoods: () => invoke<Food[]>("list_foods"),
-  searchFoods: (query: string) => invoke<Food[]>("search_foods", { query }),
-  createMeal: (input: MealInput) => invoke<string>("create_meal", { input }),
-  getMeal: (mealId: string) => invoke<Meal>("get_meal", { mealId }),
-  listMealsForDate: (mealDate: string) => invoke<Meal[]>("list_meals_for_date", { mealDate }),
-  updateMeal: (mealId: string, input: MealInput) => invoke<void>("update_meal", { mealId, input }),
-  deleteMeal: (mealId: string) => invoke<void>("delete_meal", { mealId }),
-  addMealEntry: (mealId: string, input: MealEntryInput) => invoke<string>("add_meal_entry", { mealId, input }),
-  updateMealEntryQuantity: (entryId: string, consumedGramsMicros: number) => invoke<void>("update_meal_entry_quantity", { entryId, consumedGramsMicros }),
-  replaceMealEntryFood: (entryId: string, input: ReplaceMealEntryFoodInput) => invoke<void>("replace_meal_entry_food", { entryId, input }),
-  removeMealEntry: (entryId: string) => invoke<void>("remove_meal_entry", { entryId }),
-  moveMealEntry: (entryId: string, targetMealId: string) => invoke<void>("move_meal_entry", { entryId, targetMealId }),
-  getDailyNutritionSnapshot: (mealDate: string) => invoke<DailySnapshot>("get_daily_nutrition_snapshot", { mealDate }),
-  getNutritionHistory: (startDate: string, endDate: string) => invoke<DailySnapshot[]>("get_nutrition_history", { startDate, endDate }),
+  createFood: (input: FoodInput) => invoke<FoodDetail>("create_food", { input }), updateFood: (foodId: string, input: FoodInput) => invoke<FoodDetail>("update_food", { foodId, input }), getFood: (foodId: string) => invoke<FoodDetail>("get_food", { foodId }), archiveFood: (foodId: string) => invoke<void>("archive_food", { foodId }), listFoods: () => invoke<FoodSummary[]>("list_foods"), searchFoods: (query: string) => invoke<FoodSummary[]>("search_foods", { query }),
+  createMeal: (input: MealInput) => invoke<string>("create_meal", { input }), getMeal: (mealId: string) => invoke<Meal>("get_meal", { mealId }), listMealsForDate: (mealDate: string) => invoke<Meal[]>("list_meals_for_date", { mealDate }), updateMeal: (mealId: string, input: MealInput) => invoke<void>("update_meal", { mealId, input }), deleteMeal: (mealId: string) => invoke<void>("delete_meal", { mealId }),
+  addMealEntry: (mealId: string, input: MealEntryInput) => invoke<string>("add_meal_entry", { mealId, input }), addMealEntryWithQuantity: (mealId: string, input: AddMealEntryWithQuantityInput) => invoke<string>("add_meal_entry_with_quantity", { mealId, input }), previewMealEntryQuantity: (input: PreviewMealEntryQuantityInput) => invoke<MealEntryPreview>("preview_meal_entry_quantity", { input }), updateMealEntryQuantity: (entryId: string, consumedGramsMicros: number) => invoke<void>("update_meal_entry_quantity", { entryId, consumedGramsMicros }), updateMealEntryQuantityWithQuantity: (entryId: string, quantity: ServingQuantityInput) => invoke<void>("update_meal_entry_quantity_with_quantity", { entryId, quantity }), replaceMealEntryFood: (entryId: string, input: ReplaceMealEntryFoodInput) => invoke<void>("replace_meal_entry_food", { entryId, input }), removeMealEntry: (entryId: string) => invoke<void>("remove_meal_entry", { entryId }), moveMealEntry: (entryId: string, targetMealId: string) => invoke<void>("move_meal_entry", { entryId, targetMealId }),
+  getDailyNutritionSnapshot: (mealDate: string) => invoke<DailySnapshot>("get_daily_nutrition_snapshot", { mealDate }), getNutritionHistory: (startDate: string, endDate: string) => invoke<DailySnapshot[]>("get_nutrition_history", { startDate, endDate }), getDailyNutritionDashboard: (mealDate: string) => invoke<DailyNutritionDashboard>("get_daily_nutrition_dashboard", { mealDate }),
+  listWeightEntries: () => invoke<WeightEntry[]>("list_weight_entries"), saveWeightEntry: (input: WeightEntryInput, entryId?: string) => invoke<WeightEntry>("save_weight_entry", { entryId, input }), deleteWeightEntry: (entryId: string) => invoke<void>("delete_weight_entry", { entryId }),
+  getGoals: () => invoke<Goals | undefined>("get_goals"), saveGoals: (input: GoalsInput) => invoke<Goals>("save_goals", { input }), getGoalsDashboard: (mealDate: string) => invoke<GoalsDashboard>("get_goals_dashboard", { mealDate }), getAnalytics: (startDate: string, endDate: string) => invoke<AnalyticsSummary>("get_analytics", { startDate, endDate }),
+  getDatabaseInfo: () => invoke<DatabaseInfo>("get_database_info"), chooseSavePath: (filename: string, extension: string) => invoke<string | undefined>("choose_save_path", { filename, extension }), chooseRestoreFile: () => invoke<string | undefined>("choose_restore_file"), backupDatabase: (destination: string) => invoke<void>("backup_database", { destination }), restoreDatabase: (source: string) => invoke<string>("restore_database", { source }), exportData: (kind: "foods" | "meals" | "weights" | "goals", destination: string) => invoke<void>("export_data", { kind, destination }),
 };

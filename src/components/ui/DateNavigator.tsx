@@ -1,0 +1,3 @@
+import { formatDate, shiftIsoDate } from "../../utils/dates";
+interface DateNavigatorProps { value: string; onChange: (value: string) => void; }
+export function DateNavigator({ value, onChange }: DateNavigatorProps) { return <div className="date-navigator"><button aria-label="Previous day" className="secondary-button" onClick={() => onChange(shiftIsoDate(value, -1))} type="button">‹</button><label><span>{formatDate(value)}</span><input aria-label="Selected date" type="date" value={value} onChange={(event) => onChange(event.target.value)} /></label><button aria-label="Next day" className="secondary-button" onClick={() => onChange(shiftIsoDate(value, 1))} type="button">›</button></div>; }

@@ -5,6 +5,8 @@ pub mod foods;
 pub mod meals;
 pub mod migrations;
 pub mod snapshots;
+pub mod tracking;
+pub mod maintenance;
 
 use std::sync::Mutex;
 

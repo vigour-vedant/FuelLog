@@ -1,5 +1,5 @@
 use rusqlite::{params, Connection};
-use crate::models::{DailySnapshot, NutritionAmount};
+use crate::{models::{DailyNutritionDashboard, DailySnapshot, MacroNutrients, NutritionAmount}, database::meals};
 use super::error::AppError;
 
 pub fn rebuild(connection: &Connection, meal_date: &str) -> Result<(), AppError> {
@@ -19,4 +19,10 @@ pub fn history(connection: &Connection, start: &str, end: &str) -> Result<Vec<Da
     let mut statement = connection.prepare("SELECT meal_date FROM daily_nutrition_snapshots WHERE meal_date BETWEEN ?1 AND ?2 ORDER BY meal_date").map_err(AppError::database)?;
     let rows = statement.query_map(params![start, end], |row| row.get::<_, String>(0)).map_err(AppError::database)?;
     let mut result = Vec::new(); for row in rows { result.push(get(connection, &row.map_err(AppError::database)?)?); } Ok(result)
+}
+pub fn dashboard(connection: &Connection, meal_date: &str) -> Result<DailyNutritionDashboard, AppError> {
+    let snapshot = get(connection, meal_date)?;
+    let mut totals = MacroNutrients { energy_kcal_micros: 0, protein_g_micros: 0, carbohydrate_g_micros: 0, fat_g_micros: 0 };
+    for nutrient in snapshot.nutrients { match nutrient.code.as_str() { "energy_kcal" => totals.energy_kcal_micros = nutrient.amount_micros, "protein_g" => totals.protein_g_micros = nutrient.amount_micros, "carbohydrate_g" => totals.carbohydrate_g_micros = nutrient.amount_micros, "fat_g" => totals.fat_g_micros = nutrient.amount_micros, _ => {} } }
+    Ok(DailyNutritionDashboard { meal_date: meal_date.into(), totals, meals: meals::list(connection, meal_date)? })
 }
