@@ -1,4 +1,5 @@
 # FuelLog
+<<<<<<< HEAD
 
 FuelLog is a macOS-focused personal nutrition application built with Tauri 2, React, TypeScript, and Vite.
 
@@ -20,3 +21,6 @@ Build the frontend with:
 ```bash
 npm run build
 ```
+=======
+A local-first macOS nutrition tracking application built with Tauri, React, TypeScript, Rust, and SQLite. Track meals, calories, macronutrients, weight, and nutrition goals with a fully offline database and native desktop experience.
+>>>>>>> f4752850965102c42d9bf6458a70ddd6687b66d2
